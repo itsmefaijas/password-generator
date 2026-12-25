@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Password Generator — strong passwords and passphrases</title>
+<meta name="description" content="Generate strong random passwords or easy-to-remember passphrases in your browser, and check how strong a password is. Nothing is sent anywhere.">
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<header class="top"><h1>Password Generator</h1><p>Strong passwords and passphrases, made on your device</p></header>
+<main>
+<section class="card">
+  <div class="row tabs"><button id="tabPw" type="button">Password</button><button id="tabPp" type="button">Passphrase</button></div>
+  <div class="out" id="out" aria-live="polite"></div>
+  <div class="meter"><i id="bar"></i></div>
+  <p class="note" id="strength"></p>
+  <div class="row"><button class="primary" id="gen" type="button">New</button><button id="copy" type="button">Copy</button></div>
+  <div id="pwOpts" class="row">
+    <label class="field">Length <output id="lenOut">16</output><input id="len" type="range" min="6" max="64" value="16"></label>
+    <label class="field"><span><input id="lower" type="checkbox" checked> a–z</span></label>
+    <label class="field"><span><input id="upper" type="checkbox" checked> A–Z</span></label>
+    <label class="field"><span><input id="digits" type="checkbox" checked> 0–9</span></label>
+    <label class="field"><span><input id="symbols" type="checkbox" checked> !@#</span></label>
+    <label class="field"><span><input id="noAmb" type="checkbox"> Avoid look-alikes (O/0, l/1)</span></label>
+  </div>
+  <div id="ppOpts" class="row" hidden>
+    <label class="field">Words <output id="wOut">5</output><input id="words" type="range" min="3" max="10" value="5"></label>
+    <label class="field">Separator<select id="sep"><option value="-">dash</option><option value=" ">space</option><option value=".">dot</option><option value="_">underscore</option><option value="">none</option></select></label>
+    <label class="field"><span><input id="cap" type="checkbox" checked> Capitalise</span></label>
+    <label class="field"><span><input id="num" type="checkbox"> Add a digit</span></label>
+  </div>
+  <p class="note">Generated with your browser's cryptographic random generator. Nothing is stored or sent.</p>
+</section>
+<section class="card">
+  <h2>How strong is my password?</h2>
+  <label class="field">Type a password (stays on this page)<input id="check" type="password" autocomplete="off"></label>
+  <label class="field"><span><input id="show" type="checkbox"> Show</span></label>
+  <div class="meter"><i id="bar2"></i></div>
+  <p id="checkRes" aria-live="polite"></p><ul class="notes" id="checkNotes"></ul>
+</section>
+</main>
+<footer class="note">Built by Faijas Thacharakkal · <a href="https://github.com/itsmefaijas/password-generator">Source on GitHub</a> · MIT</footer>
+<script src="words.js"></script><script src="pw.js"></script><script src="app.js"></script>
+</body></html>
