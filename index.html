@@ -16,7 +16,7 @@
 <header class="top"><h1>Password Generator</h1><p>Strong passwords and passphrases, made on your device</p></header>
 <main>
 <section class="card">
-  <div class="row tabs"><button id="tabPw" type="button">Password</button><button id="tabPp" type="button">Passphrase</button></div>
+  <div class="row tabs"><button id="tabPw" type="button">Password</button><button id="tabPp" type="button">Passphrase</button><button id="tabPin" type="button">PIN</button></div>
   <div class="out" id="out" aria-live="polite"></div>
   <div class="meter"><i id="bar"></i></div>
   <p class="note" id="strength"></p>
@@ -28,6 +28,17 @@
     <label class="field"><span><input id="digits" type="checkbox" checked> 0–9</span></label>
     <label class="field"><span><input id="symbols" type="checkbox" checked> !@#</span></label>
     <label class="field"><span><input id="noAmb" type="checkbox"> Avoid look-alikes (O/0, l/1)</span></label>
+    <details class="rules"><summary>Site rules</summary>
+      <div class="row">
+        <label class="field">Symbols allowed<input id="symSet" placeholder="!@#$%^&amp;*()-_=+[]{};:,.?/~" spellcheck="false"></label>
+        <label class="field">Never use these<input id="exclude" placeholder="e.g. &lt;&gt;&quot;' or space" spellcheck="false"></label>
+        <label class="field"><span><input id="startLetter" type="checkbox"> Must start with a letter</span></label>
+      </div>
+    </details>
+  </div>
+  <div id="pinOpts" class="row" hidden>
+    <label class="field">Digits <output id="pinOut">4</output><input id="pinLen" type="range" min="4" max="12" value="4"></label>
+    <p class="note">Skips PINs people often choose: repeats, runs, years and dates.</p>
   </div>
   <div id="ppOpts" class="row" hidden>
     <label class="field">Words <output id="wOut">5</output><input id="words" type="range" min="3" max="10" value="5"></label>
@@ -35,7 +46,14 @@
     <label class="field"><span><input id="cap" type="checkbox" checked> Capitalise</span></label>
     <label class="field"><span><input id="num" type="checkbox"> Add a digit</span></label>
   </div>
+  <label class="field"><span><input id="autoClear" type="checkbox"> Clear the clipboard 30 seconds after copying</span></label>
   <p class="note">Generated with your browser's cryptographic random generator. Nothing is stored or sent.</p>
+</section>
+<section class="card">
+  <h2>Make many at once</h2>
+  <p class="note">Uses the settings above. Handy for new staff accounts or Wi-Fi guest codes.</p>
+  <div class="row"><label class="field">How many<input id="bulkN" type="number" min="1" max="500" value="10"></label><button class="primary" id="bulkGen" type="button">Make list</button><button id="bulkCopy" type="button">Copy all</button><button id="bulkDl" type="button">Download .txt</button></div>
+  <ol class="bulk" id="bulkOut"></ol>
 </section>
 <section class="card">
   <h2>How strong is my password?</h2>
@@ -43,6 +61,8 @@
   <label class="field"><span><input id="show" type="checkbox"> Show</span></label>
   <div class="meter"><i id="bar2"></i></div>
   <p id="checkRes" aria-live="polite"></p><ul class="notes" id="checkNotes"></ul>
+  <button id="pwned" type="button">Check if it was in a data breach</button>
+  <p class="note" id="pwnedOut" aria-live="polite">Optional. Only the first 5 characters of the password's SHA-1 hash go to the free Have I Been Pwned service; the password itself never leaves this page.</p>
 </section>
 </main>
 <footer class="note">Built by Faijas Thacharakkal · <a href="https://github.com/itsmefaijas/password-generator">Source on GitHub</a> · MIT · <a href="https://github.com/itsmefaijas">More projects</a></footer>

@@ -11,6 +11,11 @@ Make strong random passwords or easy-to-remember passphrases, and check how stro
 - Passphrases of 3–10 words from an original list of 1326 common English words, with separator, capitals and an optional digit
 - Entropy in bits and a plain estimate of cracking time
 - Strength checker for your own password: catches common passwords, leetspeak, repeats, keyboard runs and years
+- Optional breach check with Have I Been Pwned's free k-anonymity range API: only the first 5 characters of the SHA-1 hash are sent
+- Site rules: choose which symbols are allowed, characters to never use, and "must start with a letter"
+- PIN generator that skips common PINs (repeats, runs, years, dates)
+- Make up to 500 at once, copy them all or download a .txt
+- Optional clipboard clearing 30 seconds after copying
 
 ## Use it in code
 

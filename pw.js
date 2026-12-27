@@ -51,5 +51,55 @@
     while (i < u.length - 1 && v >= u[i][1]) { v /= u[i][1]; i++; }
     return v >= 1000 && i === u.length - 1 ? 'longer than the age of the universe' : Math.round(v) + ' ' + u[i][0];
   }
-  return { password: password, passphrase: passphrase, estimate: estimate, crackTime: crackTime, SETS: SETS, WORDS: WORDS, randInt: randInt };
+
+  /** Password with site rules: o.exclude (characters to leave out), o.symbolSet (custom symbols), o.startLetter. */
+  function passwordRules(o) {
+    var ex = String(o.exclude || ''), clean = function (s) { return s.split('').filter(function (c) { return ex.indexOf(c) < 0 && !(o.noAmbiguous && /[O0oIl1|`'"]/.test(c)); }).join(''); };
+    var sets = { lower: SETS.lower, upper: SETS.upper, digits: SETS.digits, symbols: o.symbolSet != null && o.symbolSet !== '' ? o.symbolSet : SETS.symbols };
+    var pools = ['lower', 'upper', 'digits', 'symbols'].filter(function (k) { return o[k]; }).map(function (k) { return clean(sets[k]); }).filter(function (p) { return p.length; });
+    if (!pools.length) throw new Error('Pick at least one character type');
+    var letters = clean(SETS.lower + SETS.upper).split('').filter(function (c) { return pools.join('').indexOf(c) >= 0; }).join('');
+    if (o.startLetter && !letters) throw new Error('Choose letters to start with a letter');
+    var len = Math.max(pools.length, Math.min(128, o.length | 0)), all = pools.join(''), pw, guard = 0;
+    do {
+      pw = o.startLetter ? letters[randInt(letters.length)] : '';
+      while (pw.length < len) pw += all[randInt(all.length)];
+      if (++guard > 10000) throw new Error('These rules are too tight. Allow more characters.');
+    } while (!pools.every(function (p) { for (var j = 0; j < pw.length; j++) if (p.indexOf(pw[j]) >= 0) return true; return false; }));
+    var bits = (o.startLetter ? Math.log2(letters.length) + (len - 1) * Math.log2(all.length) : len * Math.log2(all.length));
+    return { value: pw, bits: Math.round(bits) };
+  }
+  /** Numbers people often pick for a PIN. */
+  function weakPin(p) {
+    var s = String(p);
+    if (/^(\d)\1+$/.test(s)) return 'same digit repeated';
+    var up = true, down = true; for (var i = 1; i < s.length; i++) { if (+s[i] !== (+s[i - 1] + 1) % 10) up = false; if (+s[i] !== (+s[i - 1] + 9) % 10) down = false; }
+    if (up || down) return 'a run of digits';
+    if (s.length === 4 && /^(19|20)\d\d$/.test(s)) return 'looks like a year';
+    if (s.length === 4 && /^(0[1-9]|[12]\d|3[01])(0[1-9]|1[0-2])$/.test(s)) return 'looks like a date (DDMM)';
+    if (s.length === 4 && /^(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])$/.test(s)) return 'looks like a date (MMDD)';
+    if (s.length >= 4 && s.length % 2 === 0 && s.slice(0, s.length / 2) === s.slice(s.length / 2)) return 'repeats a pattern';
+    if (['1004', '2580', '0852', '1212', '6969', '4321', '1010', '2000', '5683', '7777'].indexOf(s) >= 0) return 'a very common PIN';
+    return '';
+  }
+  function pin(len) {
+    var n = Math.max(4, Math.min(12, len | 0)), p;
+    do { p = ''; for (var i = 0; i < n; i++) p += randInt(10); } while (weakPin(p));
+    return { value: p, bits: Math.round(n * Math.log2(10)) };
+  }
+  function bulk(count, make) { var out = [], n = Math.max(1, Math.min(500, count | 0)); for (var i = 0; i < n; i++) out.push(make().value); return out; }
+  /** SHA-1 of text as upper-case hex (used only for the k-anonymity breach check). */
+  function sha1Hex(text) {
+    return rng().subtle.digest('SHA-1', new TextEncoder().encode(String(text))).then(function (buf) {
+      return Array.from(new Uint8Array(buf)).map(function (b) { return ('0' + b.toString(16)).slice(-2); }).join('').toUpperCase();
+    });
+  }
+  /** Count for a hash suffix in a Pwned Passwords range reply ("SUFFIX:COUNT" lines). */
+  function pwnedCount(suffix, body) {
+    var want = String(suffix).toUpperCase(), lines = String(body || '').split(/\r?\n/);
+    for (var i = 0; i < lines.length; i++) { var p = lines[i].trim().split(':'); if (p[0].toUpperCase() === want) return Number(p[1]) || 0; }
+    return 0;
+  }
+
+  return { passwordRules: passwordRules, weakPin: weakPin, pin: pin, bulk: bulk, sha1Hex: sha1Hex, pwnedCount: pwnedCount, password: password, passphrase: passphrase, estimate: estimate, crackTime: crackTime, SETS: SETS, WORDS: WORDS, randInt: randInt };
 });
