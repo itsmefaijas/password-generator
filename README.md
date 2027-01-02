@@ -32,4 +32,4 @@ Open `index.html`. Tests: `node --test`.
 
 ## License
 
-MIT © Faijas Thacharakkal (code and word list)
+MIT © Faijas · AutoTechServe (code and word list)
